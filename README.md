@@ -72,6 +72,10 @@ built-in GitHub connector/API
 4. Статус `READY` разрешён только при датированном live evidence с endpoint, transport, implementation/version/SHA и наблюдаемым результатом.
 5. Если текущий клиент/connector не видит private repository, это ограничение конкретного channel/token, а не системы AIMETON.
 
+## Universal Search MCP (MCP-SEARCH-01)
+
+[Proposed contract and diagnostics](docs/contracts/SEARCH_MCP_CONTRACT.md). Backend and client acceptance pending; do not treat public health as real search availability. Reuses the existing Site Auditor Search Gateway.
+
 ## Обновления
 
 - **2026-08-30**: plaintext GitHub MCP documentation переведена из безусловного `работает` в fail-closed operational status; добавлен access/readiness contract.
