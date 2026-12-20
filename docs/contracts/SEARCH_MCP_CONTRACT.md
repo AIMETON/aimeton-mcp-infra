@@ -18,6 +18,8 @@ The actual provider scheduler, cache, health, circuit-breaker, quota, pricing an
 - Public own https://search.aimeton.ru/health timed out once then HTTP 200 (Caddy health handler, not actual query). Real authorized SearXNG search still unverified. Existing header contract: X-AIMETON-Search-Key; infrastructure env SEARCH_API_KEY.
 - JoinGonka GET /v1/plugins: web, response-healing, privacy-sanitization, file-parser. Last three are not search providers. Direct functional tests require valid model/API contract and authorized bounded cost; use synthetic JSON, synthetic PII, synthetic PDF separately.
 - GET /v1/web-search/engines: HTTP 200, enabled; passive observation each of Brave/DuckDuckGo/Startpage/Wikidata had 0 successes and 12 failures, suspended. Does NOT establish web plugin injection in Claude Code.
+- Repeated probe at 10:09:28 UTC: edge HTTP 200 again; Gonka advertised six engines (added Google and Wikipedia), all zero successes, failure counts 1–2 rather than 12. This discrepancy is observed; cause and representativeness are unverified. Record timestamps and do not infer recovery from counters resetting.
+- Important backend admission finding: Site Auditor app/search_gateway/traced_gateway.py currently persists query_text and normalized result snippets to admin trace. For general agent use an explicit scoped trace-redaction contract is required before calling this path; preserve existing Auditor trace semantics. Dedicated client auth is not implemented.
 - Existing infrastructure status/search-stack.md is historical August evidence. Existing search config has Brave, DuckDuckGo, Google CSE, Startpage, Bing. No current engine success inferred.
  
 ## Diagnostic implementation
