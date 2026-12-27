@@ -27,6 +27,17 @@ class ProbeTest(unittest.TestCase):
         self.assertEqual(report["searxng"]["result_count"], 1)
         self.assertNotIn("SECRET", json.dumps(report))
 
+    def test_own_only_no_upstream_success(self):
+        calls = []
+        def read(url, headers=None):
+            calls.append(url)
+            return 200, b'{"results":[],"unresponsive_engines":[["a","timeout"]]}', None
+        report = collect("https://search.aimeton.ru", None, "test", read)
+        self.assertNotIn("gonka", report)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all(u.startswith("https://search.aimeton.ru/") for u in calls))
+        self.assertEqual(report["searxng"]["query_state"], "unavailable")
+
     def test_malformed_and_empty_are_distinct(self):
         for data, state in [(b"malformed", "unavailable"), (b'{"results":[]}', "empty")]:
             def read(url, headers=None):

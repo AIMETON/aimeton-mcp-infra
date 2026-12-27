@@ -33,3 +33,18 @@ Use supported Streamable HTTP MCP transport. Operator configures verified stage 
 2. Dedicated backend MCP tools and exact-SHA fixture tests: successful, empty, failover, timeout, circuit, cost/policy deny, all unavailable, malformed reply, auth/limits.
 3. Stage live evidence for actual search and non-mutating health, client-specific tool call/trace.
 4. Production only following separate admission and evidence. No new spend or production deploy in this proposal.
+
+## 2026-12-27 · SearXNG-only candidate
+
+[Auditor #1039](https://github.com/AIMETON/AIMETON_site_auditor/pull/1039)
+implements a dedicated /mcp-search/ profile with web_search and search_status.
+The operator provisions a separate search bearer on a verified TLS endpoint.
+Never use the server's SEARCH_API_KEY or the Auditor admin token as an MCP token.
+The profile has a private memory cache and no Yandex/Tavily or broker fallback.
+A Stage probe uses an isolated process and does not establish client readiness.
+Client acceptance still requires actual discovery, scoped authentication and a
+non-cached provider attempt with relevant results on the deployed version.
+
+The direct diagnostic CLI now contacts only AIMETON by default. Broker
+metadata requires explicit --include-gonka-metadata. An empty list with failed
+engines is unavailable, not proof of no matches. Use synthetic public data only.

@@ -59,9 +59,12 @@ def collect(search_base, gonka_base, key=None, reader=get):
         unresponsive = data.get("unresponsive_engines")
         state = "unavailable"
         if code == 200 and isinstance(items, list) and not error:
-            state = "degraded" if valid and unresponsive else ("success" if valid else "empty")
+            state = "degraded" if valid and unresponsive else ("success" if valid else ("unavailable" if unresponsive or items else "empty"))
         result["searxng"].update(query_http=code, query_state=state,
                                  result_count=len(valid), upstream_failure_count=len(unresponsive) if isinstance(unresponsive, list) else None)
+    if not gonka_base:
+        result.pop("gonka")
+        return result
     code, body, error = reader(gonka_base.rstrip("/") + "/v1/plugins")
     plugins = payload(body).get("plugins")
     result["gonka"]["catalog_http"] = code
@@ -84,12 +87,14 @@ def collect(search_base, gonka_base, key=None, reader=get):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authenticated-query", action="store_true", help="Run one synthetic query with existing key")
+    parser.add_argument("--include-gonka-metadata", action="store_true",
+                        help="Also request passive broker metadata (no search)")
     args = parser.parse_args()
     key = os.environ.get("SEARCH_API_KEY") if args.authenticated_query else None
     if args.authenticated_query and not key:
         parser.error("SEARCH_API_KEY is required for authenticated query")
     # These are service-owned endpoints, not caller-provided query URLs.
-    print(json.dumps(collect("https://search.aimeton.ru", "https://gate.joingonka.ai", key),
+    print(json.dumps(collect("https://search.aimeton.ru", "https://gate.joingonka.ai" if args.include_gonka_metadata else None, key),
                      ensure_ascii=False, indent=2))
 
 
